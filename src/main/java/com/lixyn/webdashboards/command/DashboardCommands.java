@@ -34,16 +34,6 @@ public final class DashboardCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("Dashboard says: " + msg), true);
                     return 1;
                 }))));
-        dispatcher.register(Commands.literal("version").executes(ctx -> {
-            ctx.getSource().sendSuccess(() -> Component.literal(Minecraft.getInstance().toString()), false);
-            return 1;
-        }));
-
-//                .then(Commands.literal("version")
-//                        .executes(ctx -> {
-//                            ctx.getSource().sendSuccess(() -> Component.literal(Minecraft.getInstance().toString()), false);
-//                            return 1;
-//                        })));
 
     }
 }
