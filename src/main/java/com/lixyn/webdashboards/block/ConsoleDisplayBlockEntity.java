@@ -1,6 +1,7 @@
 package com.lixyn.webdashboards.block;
 
 import com.lixyn.webdashboards.CreateWebDashboards;
+import com.lixyn.webdashboards.display.ConsoleDisplayTarget;
 import com.lixyn.webdashboards.registry.ModRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -78,5 +80,19 @@ public class ConsoleDisplayBlockEntity extends BlockEntity {
                 setChanged();
             }
         }
+    }
+
+    public void updateLines(int startRow, List<String> newLines) {
+        for (int i = 0; i < newLines.size(); i++) {
+            int row = startRow + i;
+            if (row >= ConsoleDisplayTarget.MAX_ROWS) break;
+            while (this.lines.size() <= row) {
+                this.lines.add("");
+            }
+            this.lines.set(row, newLines.get(i));
+
+        }
+        this.updatedAt = System.currentTimeMillis();
+        setChanged();
     }
 }
