@@ -5,44 +5,49 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.google.gson.FieldNamingPolicy;
+import com.google.gson.GsonBuilder;
+import com.lixyn.webdashboards.core.ExporterSnapshot;
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
-
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.lixyn.webdashboards.CreateWebDashboards;
-import com.lixyn.webdashboards.core.DisplayUpdate;
 
 /**
  * Thin WebSocket glue. Runs on its own threads (Java-WebSocket's selector + worker threads),
  * so nothing here blocks the Minecraft server thread. {@link #publish} only queues data.
- *
+ * <p>
  * Protocol (JSON text frames, server -> client):
- *   {"type":"snapshot","displays":[ {pos,dimension,line,text,time}, ... ]}   on connect
- *   {"type":"display", "pos":..., "dimension":..., "line":..., "text":..., "time":...}  on every change
+ * {"type":"snapshot","displays":[ {pos,dimension,line,text,time}, ... ]}   on connect
+ * {"type":"display", "pos":..., "dimension":..., "line":..., "text":..., "time":...}  on every change
  */
 public class WebDashServer extends WebSocketServer {
-    private static final Gson GSON = new Gson();
+    private static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).serializeNulls().create();
 
-    /** Latest value per display line, so new clients get the current state immediately. */
-    private final Map<String, DisplayUpdate> latest = new ConcurrentHashMap<>();
+    /**
+     * Latest value per display line, so new clients get the current state immediately.
+     */
+    private final Map<String, ExporterSnapshot> latest = new ConcurrentHashMap<>();
 
     public WebDashServer(InetSocketAddress address) {
         super(address);
         setReuseAddr(true);
     }
 
-    /** Called from the Minecraft thread. Cheap: updates a map and queues the send. */
-    public void publish(DisplayUpdate update) {
-        latest.put(update.key(), update);
+    /**
+     * Called from the Minecraft thread. Cheap: updates a map and queues the send.
+     */
+    public void publish(ExporterSnapshot snapshot) {
+        latest.put(snapshot.id(), snapshot);
         Collection<WebSocket> clients = getConnections();
         if (!clients.isEmpty())
-            broadcast(toJson("display", update), clients);
+            broadcast(toJson("display", snapshot), clients);
     }
 
-    private static String toJson(String type, DisplayUpdate u) {
-        JsonObject o = GSON.toJsonTree(u).getAsJsonObject();
+    private static String toJson(String type, ExporterSnapshot s) {
+        JsonObject o = GSON.toJsonTree(s).getAsJsonObject();
         o.addProperty("type", type);
         return GSON.toJson(o);
     }

@@ -1,6 +1,7 @@
 package com.lixyn.webdashboards.block;
 
-import com.lixyn.webdashboards.CreateWebDashboards;
+import com.lixyn.webdashboards.core.ExporterSnapshot;
+import com.lixyn.webdashboards.core.Position;
 import com.lixyn.webdashboards.display.ConsoleDisplayTarget;
 import com.lixyn.webdashboards.registry.ModRegistry;
 import net.minecraft.core.BlockPos;
@@ -12,7 +13,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -74,12 +74,7 @@ public class ConsoleDisplayBlockEntity extends BlockEntity {
 
     @Override
     public void onLoad() {
-        if (this.id == null) {
-            if (level != null && !level.isClientSide) {
-                this.id = UUID.randomUUID();
-                setChanged();
-            }
-        }
+        getOrCreateId();
     }
 
     public void updateLines(int startRow, List<String> newLines) {
@@ -94,5 +89,17 @@ public class ConsoleDisplayBlockEntity extends BlockEntity {
         }
         this.updatedAt = System.currentTimeMillis();
         setChanged();
+    }
+
+    private UUID getOrCreateId() {
+        if (this.id == null && (level != null && !level.isClientSide)) {
+            this.id = UUID.randomUUID();
+            setChanged();
+        }
+        return this.id;
+    }
+
+    public ExporterSnapshot toSnapshot() {
+        return new ExporterSnapshot(getOrCreateId().toString(), this.label, this.group, new Position(this.level.dimension().location().toString(), this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ()), List.copyOf(this.lines), this.updatedAt);
     }
 }

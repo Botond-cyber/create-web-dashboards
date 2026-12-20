@@ -1,12 +1,9 @@
 package com.lixyn.webdashboards.display;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.lixyn.webdashboards.CreateWebDashboards;
-import com.lixyn.webdashboards.block.ConsoleDisplayBlock;
 import com.lixyn.webdashboards.block.ConsoleDisplayBlockEntity;
-import com.lixyn.webdashboards.core.DisplayUpdate;
 import com.lixyn.webdashboards.mc.ServerEvents;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
@@ -27,6 +24,7 @@ public class ConsoleDisplayTarget extends DisplayTarget {
         var target = context.getTargetBlockEntity();
         if (target instanceof ConsoleDisplayBlockEntity) {
             ((ConsoleDisplayBlockEntity) target).updateLines(line, lines);
+            ServerEvents.publish(((ConsoleDisplayBlockEntity) target).toSnapshot());
         }
 
         CreateWebDashboards.LOGGER.info("[Display Target @ {}] from link @ {} (source @ {}), line {}: {}",
@@ -36,12 +34,6 @@ public class ConsoleDisplayTarget extends DisplayTarget {
                 line + 1,
                 lines);
 
-//        ServerEvents.publish(new DisplayUpdate(
-//                context.getTargetPos().toShortString(),
-//                context.level().dimension().location().toString(),
-//                line + 1,
-//                lines.toString(),
-//                System.currentTimeMillis()));
     }
 
     @Override
